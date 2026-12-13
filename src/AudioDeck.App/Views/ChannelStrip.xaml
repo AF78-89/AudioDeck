@@ -1,0 +1,145 @@
+<UserControl x:Class="AudioDeck.App.Views.ChannelStrip"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:AudioDeck.App.Views"
+             xmlns:controls="clr-namespace:AudioDeck.App.Controls"
+             xmlns:infra="clr-namespace:AudioDeck.App.Infrastructure"
+             Width="{StaticResource Channel.Width}"
+             MinHeight="340"
+             PreviewMouseWheel="OnPreviewMouseWheel"
+             Focusable="False">
+  <UserControl.Resources>
+    <infra:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+    <infra:BoolToVisibilityConverter x:Key="BoolToCollapsed" Invert="True" />
+  </UserControl.Resources>
+
+  <!-- Vertical "mixing desk" strip. Icon + name area is the drag handle; right-click or ⋯ opens options. -->
+  <Border x:Name="Card" CornerRadius="{StaticResource Radius.Lg}" BorderThickness="1" Padding="10,14,10,10">
+    <Border.Style>
+      <Style TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Surface.Raised.Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Stroke.Brush}" />
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding IsMaster}" Value="True">
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent.Soft.Brush}" />
+          </DataTrigger>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter Property="BorderBrush" Value="{StaticResource Stroke.Strong.Brush}" />
+          </Trigger>
+          <DataTrigger Binding="{Binding IsDragging}" Value="True">
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent.Brush}" />
+            <Setter Property="Opacity" Value="0.55" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </Border.Style>
+
+    <Grid>
+      <!-- Master gets a faint accent wash so it reads as the "main bus". -->
+      <Border Margin="-10,-14,-10,-10" CornerRadius="15" Background="{DynamicResource Accent.Faint.Brush}"
+              Visibility="{Binding IsMaster, Converter={StaticResource BoolToVisibility}}" IsHitTestVisible="False" />
+
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ================================================= Drag handle: icon + name + status -->
+        <StackPanel x:Name="DragHandle" Grid.Row="0" Background="Transparent">
+          <StackPanel.Style>
+            <Style TargetType="StackPanel">
+              <Setter Property="Cursor" Value="SizeAll" />
+              <Setter Property="ToolTip" Value="{DynamicResource Channel.DragHint}" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMaster}" Value="True">
+                  <Setter Property="Cursor" Value="Arrow" />
+                  <Setter Property="ToolTip" Value="{Binding DetailTooltip}" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </StackPanel.Style>
+
+          <views:ChannelIcon HorizontalAlignment="Center" />
+
+          <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Base}" FontWeight="SemiBold" FontSize="13"
+                     HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,12,0,0" />
+          <TextBlock Text="{Binding StatusText}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource Danger.Brush}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsOnline}" Value="False">
+                    <Setter Property="Foreground" Value="{StaticResource Text.Tertiary.Brush}" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </StackPanel>
+
+        <!-- ================================================= Meter + fader -->
+        <Grid Grid.Row="1" Margin="0,16,0,10" HorizontalAlignment="Center" IsEnabled="{Binding IsOnline}">
+          <Grid.Style>
+            <Style TargetType="Grid">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                  <Setter Property="Opacity" Value="0.5" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsOnline}" Value="False">
+                  <Setter Property="Opacity" Value="0.3" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Grid.Style>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <!-- Vertical margins = half the thumb height, so 0 dB lines up with 100% travel. -->
+          <controls:LevelMeter Grid.Column="0" Width="6" Margin="0,9,4,9"
+                               Level="{Binding MeterLevel}" Peak="{Binding MeterPeak}"
+                               IsDimmed="{Binding IsMuted}" ActiveBrush="{DynamicResource Accent.Brush}" />
+          <Slider Grid.Column="1" Style="{StaticResource Fader}"
+                  Value="{Binding Volume, Mode=TwoWay}"
+                  AutomationProperties.Name="{Binding AutomationName}" />
+        </Grid>
+
+        <!-- ================================================= Percentage -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+          <StackPanel.Style>
+            <Style TargetType="StackPanel">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsOnline}" Value="False">
+                  <Setter Property="Opacity" Value="0.35" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </StackPanel.Style>
+          <TextBlock Text="{Binding VolumePercent}" Style="{StaticResource Text.Number}" />
+          <TextBlock Text="%" Style="{StaticResource Text.Caption}" FontSize="13" Margin="2,0,0,4" VerticalAlignment="Bottom" />
+        </StackPanel>
+
+        <!-- ================================================= Mute -->
+        <ToggleButton Grid.Row="3" Style="{StaticResource MuteToggle}" Margin="0,10,0,0"
+                      IsChecked="{Binding IsMuted, Mode=TwoWay}" IsEnabled="{Binding IsOnline}"
+                      ToolTip="{Binding MuteTooltip}"
+                      AutomationProperties.Name="{Binding MuteTooltip}" />
+      </Grid>
+
+      <!-- ================================================= Pinned badge (top-left) + options (top-right) -->
+      <Path Data="{StaticResource Icon.Pin}" Style="{StaticResource IconPath.Small}" Stroke="{DynamicResource Accent.Brush}"
+            HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-2,-6,0,0" IsHitTestVisible="False"
+            Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
+      <Button Style="{StaticResource Button.Ghost.Small}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-10,-6,0"
+              Click="OnMenuClick" ToolTip="{DynamicResource Channel.Options}" AutomationProperties.Name="{DynamicResource Channel.Options}"
+              Visibility="{Binding IsMaster, Converter={StaticResource BoolToCollapsed}}">
+        <Path Data="{StaticResource Icon.More}" Style="{StaticResource IconPath.Small}" />
+      </Button>
+    </Grid>
+  </Border>
+</UserControl>

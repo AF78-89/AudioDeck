@@ -1,0 +1,198 @@
+using System.Text.Json.Serialization;
+
+namespace AudioDeck.Core.Settings;
+
+/// <summary>
+/// User preferences persisted as JSON in %APPDATA%\AudioDeck\settings.json.
+/// Lives outside the install folder so Steam updates and reinstalls never touch it.
+/// Add new properties with safe defaults; bump <see cref="CurrentSchemaVersion"/> only for breaking changes.
+/// </summary>
+public sealed class AppSettings
+{
+    public const int CurrentSchemaVersion = 1;
+    public const string DefaultAccent = "#5B6CFF";
+    public const double MinUiScale = 0.8;
+    public const double MaxUiScale = 2.0;
+
+    public int SchemaVersion { get; set; } = CurrentSchemaVersion;
+
+    /// <summary>"auto" (follow Windows), "en" or "pt-PT".</summary>
+    public string Language { get; set; } = "auto";
+
+    /// <summary>Accent colour as #RRGGBB.</summary>
+    public string AccentColor { get; set; } = DefaultAccent;
+
+    public bool EnableAnimations { get; set; } = true;
+
+    /// <summary>VU meter refresh rate in Hz (10..60).</summary>
+    public int MeterRefreshHz { get; set; } = 30;
+
+    /// <summary>UI scale multiplier on top of Windows DPI, for reading from a distance.</summary>
+    public double UiScale { get; set; } = 1.0;
+
+    /// <summary>
+    /// Check GitHub Releases for new versions (installed builds only). This is the only network
+    /// access AudioDeck makes; turning it off makes the app fully offline.
+    /// </summary>
+    public bool CheckForUpdates { get; set; } = true;
+
+    public MixerLayoutSettings Mixer { get; set; } = new();
+
+    public MainWindowSettings Window { get; set; } = new();
+
+    public MiniMixerSettings MiniMixer { get; set; } = new();
+
+    /// <summary>Clamps values that may have been hand-edited or written by an older build.</summary>
+    public AppSettings Normalize()
+    {
+        SchemaVersion = CurrentSchemaVersion;
+        Language = Language is "auto" or "en" or "pt-PT" ? Language : "auto";
+        AccentColor = IsHexColor(AccentColor) ? AccentColor.ToUpperInvariant() : DefaultAccent;
+        MeterRefreshHz = Math.Clamp(MeterRefreshHz, 10, 60);
+        UiScale = NormalizeScale(UiScale);
+        Mixer = (Mixer ?? new MixerLayoutSettings()).Normalize();
+        Window ??= new MainWindowSettings();
+        Window.Placement = Window.Placement?.IsValid == true ? Window.Placement : null;
+        MiniMixer ??= new MiniMixerSettings();
+        MiniMixer.Placement = MiniMixer.Placement?.IsValid == true ? MiniMixer.Placement : null;
+        return this;
+    }
+
+    /// <summary>Clamps and snaps the UI scale to 5% steps.</summary>
+    public static double NormalizeScale(double scale) =>
+        double.IsFinite(scale) ? Math.Round(Math.Clamp(scale, MinUiScale, MaxUiScale) * 20) / 20 : 1.0;
+
+    private static readonly System.Buffers.SearchValues<char> HexDigits =
+        System.Buffers.SearchValues.Create("0123456789abcdefABCDEF");
+
+    internal static bool IsHexColor(string? s) =>
+        s is { Length: 7 } && s[0] == '#' && !s.AsSpan(1).ContainsAnyExcept(HexDigits);
+}
+
+/// <summary>How channels are laid out in the mixer.</summary>
+public enum ChannelLayoutMode
+{
+    /// <summary>Vertical faders, switching to compact rows on portrait or very short windows.</summary>
+    Auto,
+
+    /// <summary>Always mixing-desk style vertical faders.</summary>
+    Faders,
+
+    /// <summary>Always compact rows with horizontal sliders.</summary>
+    Compact,
+}
+
+/// <summary>Channel organisation. Every list stores <see cref="Audio.AppKey"/> values (executable names).</summary>
+public sealed class MixerLayoutSettings
+{
+    [JsonConverter(typeof(JsonStringEnumConverter<ChannelLayoutMode>))]
+    public ChannelLayoutMode Mode { get; set; } = ChannelLayoutMode.Auto;
+
+    /// <summary>User-defined order (drag and drop). Remembers positions of apps that are currently closed.</summary>
+    public List<string> Order { get; set; } = [];
+
+    /// <summary>Favourite channels: shown first, kept visible while the app is closed, shown in the Mini Mixer.</summary>
+    public List<PinnedApp> Pinned { get; set; } = [];
+
+    /// <summary>Channels the user chose to hide from the mixer.</summary>
+    public List<string> Hidden { get; set; } = [];
+
+    public bool IsPinned(string key) => Pinned.Any(p => p.Key == key);
+
+    public bool IsHidden(string key) => Hidden.Contains(key);
+
+    public MixerLayoutSettings Normalize()
+    {
+        Order = Clean(Order);
+        Hidden = Clean(Hidden);
+        Pinned = (Pinned ?? [])
+            .Where(p => p is not null && !string.IsNullOrWhiteSpace(p.Key))
+            .Select(p => new PinnedApp
+            {
+                Key = p.Key.Trim().ToLowerInvariant(),
+                DisplayName = string.IsNullOrWhiteSpace(p.DisplayName) ? p.Key.Trim() : p.DisplayName.Trim(),
+                ExecutablePath = string.IsNullOrWhiteSpace(p.ExecutablePath) ? null : p.ExecutablePath,
+            })
+            .DistinctBy(p => p.Key)
+            .ToList();
+
+        // A pinned channel can never be hidden.
+        Hidden.RemoveAll(IsPinned);
+        if (!Enum.IsDefined(Mode))
+        {
+            Mode = ChannelLayoutMode.Auto;
+        }
+
+        return this;
+    }
+
+    private static List<string> Clean(List<string>? keys) =>
+        (keys ?? [])
+            .Where(k => !string.IsNullOrWhiteSpace(k))
+            .Select(k => k.Trim().ToLowerInvariant())
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+}
+
+public sealed class PinnedApp
+{
+    public string Key { get; set; } = string.Empty;
+
+    /// <summary>Last known friendly name, shown while the app is closed.</summary>
+    public string DisplayName { get; set; } = string.Empty;
+
+    /// <summary>Last known executable path, used for the icon while the app is closed.</summary>
+    public string? ExecutablePath { get; set; }
+}
+
+public sealed class MainWindowSettings
+{
+    public NativePlacement? Placement { get; set; }
+
+    public bool AlwaysOnTop { get; set; }
+
+    public bool SidebarVisible { get; set; } = true;
+
+    /// <summary>Hides the title bar (the top edge stays draggable).</summary>
+    public bool Borderless { get; set; }
+
+    public bool Fullscreen { get; set; }
+}
+
+public sealed class MiniMixerSettings
+{
+    public bool IsOpen { get; set; }
+
+    public bool AlwaysOnTop { get; set; } = true;
+
+    public NativePlacement? Placement { get; set; }
+}
+
+/// <summary>
+/// Win32 WINDOWPLACEMENT normal-position rectangle (workspace coordinates, physical pixels).
+/// Restoring through SetWindowPlacement puts the window back on the right monitor with the
+/// right DPI, and Windows moves it on-screen if that monitor is gone.
+/// </summary>
+public sealed class NativePlacement
+{
+    public int Left { get; set; }
+
+    public int Top { get; set; }
+
+    public int Right { get; set; }
+
+    public int Bottom { get; set; }
+
+    public bool Maximized { get; set; }
+
+    [JsonIgnore]
+    public bool IsValid => Right - Left >= 200 && Bottom - Top >= 150 && Right - Left <= 32767 && Bottom - Top <= 32767;
+}
+
+[JsonSourceGenerationOptions(
+    WriteIndented = true,
+    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+    ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip,
+    AllowTrailingCommas = true)]
+[JsonSerializable(typeof(AppSettings))]
+internal sealed partial class SettingsJsonContext : JsonSerializerContext;

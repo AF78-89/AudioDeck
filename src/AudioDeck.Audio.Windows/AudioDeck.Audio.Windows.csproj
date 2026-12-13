@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Windows Core Audio (WASAPI session + endpoint APIs) implementation of IAudioEngine.
+    Targets plain net10.0 (not net10.0-windows) because it only needs built-in COM interop and
+    P/Invoke, not the Windows Desktop framework. The assembly is marked windows-only, so the
+    platform analyzer still flags accidental use elsewhere.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AudioDeck.Audio.Windows</RootNamespace>
+    <!-- SYSLIB1054: classic DllImport is intentional (no unsafe code, fewer moving parts). -->
+    <NoWarn>$(NoWarn);SYSLIB1054;CA1060</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AudioDeck.Core\AudioDeck.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute">
+      <_Parameter1>windows</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

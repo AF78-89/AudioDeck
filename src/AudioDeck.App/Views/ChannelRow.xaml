@@ -1,0 +1,134 @@
+<UserControl x:Class="AudioDeck.App.Views.ChannelRow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:AudioDeck.App.Views"
+             xmlns:controls="clr-namespace:AudioDeck.App.Controls"
+             xmlns:infra="clr-namespace:AudioDeck.App.Infrastructure"
+             PreviewMouseWheel="OnPreviewMouseWheel"
+             Focusable="False">
+  <UserControl.Resources>
+    <infra:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+    <infra:BoolToVisibilityConverter x:Key="BoolToCollapsed" Invert="True" />
+  </UserControl.Resources>
+
+  <!-- Compact channel: one row with a horizontal slider. Used by the compact layout and the Mini Mixer. -->
+  <Border x:Name="Card" CornerRadius="12" BorderThickness="1" Padding="10,8,6,8">
+    <Border.Style>
+      <Style TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Surface.Raised.Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Stroke.Brush}" />
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding IsMaster}" Value="True">
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent.Soft.Brush}" />
+          </DataTrigger>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter Property="BorderBrush" Value="{StaticResource Stroke.Strong.Brush}" />
+          </Trigger>
+          <DataTrigger Binding="{Binding IsDragging}" Value="True">
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent.Brush}" />
+            <Setter Property="Opacity" Value="0.55" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </Border.Style>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition x:Name="NameColumn" Width="190" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="58" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+
+      <!-- Drag handle: icon + name -->
+      <Grid x:Name="DragHandle" Grid.Column="0" Background="Transparent">
+        <Grid.Style>
+          <Style TargetType="Grid">
+            <Setter Property="Cursor" Value="SizeAll" />
+            <Setter Property="ToolTip" Value="{DynamicResource Channel.DragHint}" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding IsMaster}" Value="True">
+                <Setter Property="Cursor" Value="Arrow" />
+                <Setter Property="ToolTip" Value="{Binding DetailTooltip}" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Grid.Style>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <views:ChannelIcon VerticalAlignment="Center">
+          <views:ChannelIcon.LayoutTransform>
+            <ScaleTransform ScaleX="0.8" ScaleY="0.8" />
+          </views:ChannelIcon.LayoutTransform>
+        </views:ChannelIcon>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
+          <StackPanel Orientation="Horizontal">
+            <Path Data="{StaticResource Icon.Pin}" Style="{StaticResource IconPath.Small}" Stroke="{DynamicResource Accent.Brush}"
+                  Margin="-2,0,2,0" VerticalAlignment="Center"
+                  Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
+            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Base}" FontWeight="SemiBold" FontSize="13"
+                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource Danger.Brush}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsOnline}" Value="False">
+                    <Setter Property="Foreground" Value="{StaticResource Text.Tertiary.Brush}" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </StackPanel>
+      </Grid>
+
+      <!-- Slider with a thin meter under the track (margins = half thumb width so 100% lines up). -->
+      <Grid Grid.Column="1" VerticalAlignment="Center" IsEnabled="{Binding IsOnline}">
+        <Grid.Style>
+          <Style TargetType="Grid">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                <Setter Property="Opacity" Value="0.5" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding IsOnline}" Value="False">
+                <Setter Property="Opacity" Value="0.3" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Grid.Style>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Slider Grid.Row="0" Style="{StaticResource Fader.Horizontal}" Value="{Binding Volume, Mode=TwoWay}"
+                AutomationProperties.Name="{Binding AutomationName}" />
+        <controls:LevelMeter Grid.Row="1" Orientation="Horizontal" Height="4" Margin="8,0,8,0"
+                             Level="{Binding MeterLevel}" Peak="{Binding MeterPeak}"
+                             IsDimmed="{Binding IsMuted}" ActiveBrush="{DynamicResource Accent.Brush}" />
+      </Grid>
+
+      <!-- Percentage -->
+      <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <TextBlock Text="{Binding VolumePercent}" Style="{StaticResource Text.Number}" FontSize="20" />
+        <TextBlock Text="%" Style="{StaticResource Text.Caption}" Margin="1,0,0,3" VerticalAlignment="Bottom" />
+      </StackPanel>
+
+      <ToggleButton Grid.Column="3" Style="{StaticResource MuteToggle}" Width="40" Margin="10,0,0,0"
+                    IsChecked="{Binding IsMuted, Mode=TwoWay}" IsEnabled="{Binding IsOnline}"
+                    ToolTip="{Binding MuteTooltip}" AutomationProperties.Name="{Binding MuteTooltip}" />
+
+      <Button Grid.Column="4" Style="{StaticResource Button.Ghost.Small}" Margin="2,0,0,0" VerticalAlignment="Center"
+              Click="OnMenuClick" ToolTip="{DynamicResource Channel.Options}" AutomationProperties.Name="{DynamicResource Channel.Options}"
+              Visibility="{Binding IsMaster, Converter={StaticResource BoolToCollapsed}}">
+        <Path Data="{StaticResource Icon.More}" Style="{StaticResource IconPath.Small}" />
+      </Button>
+    </Grid>
+  </Border>
+</UserControl>

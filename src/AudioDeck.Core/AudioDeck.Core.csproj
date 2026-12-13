@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Platform-neutral domain logic: no Windows APIs, no UI, no external packages.
+    Everything that can be unit-tested without a sound card lives here.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AudioDeck.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AudioDeck.Core.Tests" />
+  </ItemGroup>
+</Project>

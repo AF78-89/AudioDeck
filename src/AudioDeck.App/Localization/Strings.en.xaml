@@ -1,0 +1,99 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+  <!-- English (reference language). Every key must also exist in Strings.pt-PT.xaml. -->
+
+  <sys:String x:Key="App.Name">AudioDeck</sys:String>
+
+  <sys:String x:Key="Nav.Mixer">Audio Mixer</sys:String>
+  <sys:String x:Key="Nav.Macros">Macros</sys:String>
+  <sys:String x:Key="Nav.Profiles">Profiles</sys:String>
+  <sys:String x:Key="Nav.Devices">Audio Devices</sys:String>
+  <sys:String x:Key="Nav.Settings">Settings</sys:String>
+  <sys:String x:Key="Nav.Soon">SOON</sys:String>
+  <sys:String x:Key="Nav.SoonTooltip">Coming in a later update.</sys:String>
+
+  <sys:String x:Key="Status.Starting">Connecting to Windows audio…</sys:String>
+  <sys:String x:Key="Status.Running">Audio service connected</sys:String>
+  <sys:String x:Key="Status.NoDevice">No output device</sys:String>
+  <sys:String x:Key="Status.Faulted">Audio service unavailable</sys:String>
+  <sys:String x:Key="Status.Stopped">Stopped</sys:String>
+
+  <sys:String x:Key="Mixer.Title">Audio Mixer</sys:String>
+  <sys:String x:Key="Mixer.OutputFormat">Output · {0}</sys:String>
+  <sys:String x:Key="Mixer.AppCountOne">1 app</sys:String>
+  <sys:String x:Key="Mixer.AppCountMany">{0} apps</sys:String>
+
+  <sys:String x:Key="Channel.Master">Master</sys:String>
+  <sys:String x:Key="Channel.SystemSounds">System sounds</sys:String>
+  <sys:String x:Key="Channel.Playing">Playing</sys:String>
+  <sys:String x:Key="Channel.Idle">Idle</sys:String>
+  <sys:String x:Key="Channel.Muted">Muted</sys:String>
+  <sys:String x:Key="Channel.Mute">Mute</sys:String>
+  <sys:String x:Key="Channel.Unmute">Unmute</sys:String>
+  <sys:String x:Key="Channel.SessionsFormat">{0} audio streams controlled together</sys:String>
+  <sys:String x:Key="Channel.VolumeName">{0} volume</sys:String>
+
+  <sys:String x:Key="State.Loading.Title">Connecting to Windows audio</sys:String>
+  <sys:String x:Key="State.Loading.Body">Finding apps that are playing sound…</sys:String>
+  <sys:String x:Key="State.Empty.Title">No apps are playing audio</sys:String>
+  <sys:String x:Key="State.Empty.Body">Start a game, Discord, Spotify or a browser. Channels appear here automatically, as soon as Windows opens an audio session for them.</sys:String>
+  <sys:String x:Key="State.NoDevice.Title">No output device found</sys:String>
+  <sys:String x:Key="State.NoDevice.Body">Connect headphones or speakers, or enable an output device in Windows Sound settings. AudioDeck reconnects automatically.</sys:String>
+  <sys:String x:Key="State.Error.Title">Can't reach the Windows audio service</sys:String>
+  <sys:String x:Key="State.Error.Body">AudioDeck will keep retrying in the background. If this persists, restart the "Windows Audio" service or your PC.</sys:String>
+  <sys:String x:Key="State.Retry">Retry now</sys:String>
+
+  <sys:String x:Key="Caption.Minimize">Minimize</sys:String>
+  <sys:String x:Key="Caption.Maximize">Maximize</sys:String>
+  <sys:String x:Key="Caption.Restore">Restore</sys:String>
+  <sys:String x:Key="Caption.Close">Close</sys:String>
+
+  <!-- Phase 2 -->
+  <sys:String x:Key="Channel.Pin">Pin to favourites</sys:String>
+  <sys:String x:Key="Channel.Unpin">Unpin from favourites</sys:String>
+  <sys:String x:Key="Channel.MoveEarlier">Move earlier</sys:String>
+  <sys:String x:Key="Channel.MoveLater">Move later</sys:String>
+  <sys:String x:Key="Channel.Reset">Reset to 100%</sys:String>
+  <sys:String x:Key="Channel.Hide">Hide channel</sys:String>
+  <sys:String x:Key="Channel.Offline">Not running</sys:String>
+  <sys:String x:Key="Channel.Options">Channel options</sys:String>
+  <sys:String x:Key="Channel.DragHint">Drag to reorder · Right-click for options</sys:String>
+  <sys:String x:Key="Mixer.HiddenFormat">{0} hidden</sys:String>
+  <sys:String x:Key="Mixer.ShowHidden">Show hidden channels again</sys:String>
+  <sys:String x:Key="Mixer.Hint2">Wheel over a channel: ±2% (Ctrl ±1%) · Shift+wheel scrolls · Drag icons to reorder · F11 fullscreen · Ctrl+M Mini Mixer</sys:String>
+  <sys:String x:Key="View.Title">View</sys:String>
+  <sys:String x:Key="View.Layout">LAYOUT</sys:String>
+  <sys:String x:Key="Layout.Auto">Auto</sys:String>
+  <sys:String x:Key="Layout.Faders">Faders</sys:String>
+  <sys:String x:Key="Layout.Compact">Compact</sys:String>
+  <sys:String x:Key="Layout.Hint">Auto switches to compact rows on vertical monitors and short windows.</sys:String>
+  <sys:String x:Key="View.Scale">INTERFACE SCALE</sys:String>
+  <sys:String x:Key="View.ZoomIn">Zoom in</sys:String>
+  <sys:String x:Key="View.ZoomOut">Zoom out</sys:String>
+  <sys:String x:Key="View.ZoomReset">Reset to 100%</sys:String>
+  <sys:String x:Key="View.AlwaysOnTop">Always on top</sys:String>
+  <sys:String x:Key="View.AlwaysOnTop.Tip">Always on top (Ctrl+T)</sys:String>
+  <sys:String x:Key="View.Sidebar">Show sidebar</sys:String>
+  <sys:String x:Key="View.Borderless">Hide title bar</sys:String>
+  <sys:String x:Key="View.Fullscreen">Fullscreen</sys:String>
+  <sys:String x:Key="View.MiniMixer">Mini Mixer</sys:String>
+  <sys:String x:Key="View.MiniMixer.Tip">Mini Mixer (Ctrl+M)</sys:String>
+  <sys:String x:Key="View.ExitImmersive">Show title bar (Esc)</sys:String>
+  <sys:String x:Key="Mini.Title">Mini Mixer</sys:String>
+  <sys:String x:Key="Mini.OpenMain">Open AudioDeck</sys:String>
+  <sys:String x:Key="Mini.Empty.Title">No favourites yet</sys:String>
+  <sys:String x:Key="Mini.Empty.Body">Pin channels in the mixer (⋯ → Pin to favourites) to control them from here.</sys:String>
+
+  <!-- Updates -->
+  <sys:String x:Key="Update.Title">UPDATES</sys:String>
+  <sys:String x:Key="Update.Auto">Check for updates automatically</sys:String>
+  <sys:String x:Key="Update.CheckNow">Check now</sys:String>
+  <sys:String x:Key="Update.Restart">Restart to update</sys:String>
+  <sys:String x:Key="Update.Unavailable">Updates are available in the installed version (Setup.exe from GitHub).</sys:String>
+  <sys:String x:Key="Update.Checking">Checking for updates…</sys:String>
+  <sys:String x:Key="Update.UpToDate">You have the latest version.</sys:String>
+  <sys:String x:Key="Update.DownloadingFormat">Downloading update {0}… {1}%</sys:String>
+  <sys:String x:Key="Update.ReadyFormat">Version {0} is ready. It will also be installed when you close AudioDeck.</sys:String>
+  <sys:String x:Key="Update.Failed">Could not check for updates (offline?).</sys:String>
+</ResourceDictionary>

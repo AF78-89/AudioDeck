@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Headless validation tool for the Windows audio engine (no UI). Run on a real Windows PC:
+      dotnet run -c Release (from this folder) -> lists output device and sessions, then streams events and levels
+      add: set discord.exe 40   -> sets a channel volume
+      add: mute spotify.exe     -> toggles mute
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <NoWarn>$(NoWarn);CA1303;CA1305;CA1307;CA1310;CA1515;CA1031;CA1001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AudioDeck.Core\AudioDeck.Core.csproj" />
+    <ProjectReference Include="..\..\src\AudioDeck.Audio.Windows\AudioDeck.Audio.Windows.csproj" />
+  </ItemGroup>
+</Project>

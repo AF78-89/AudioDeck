@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF desktop shell. Windows 10 / 11, x64. One package: Velopack (updater, MIT), excluded from Steam builds.
+    TFM is plain net10.0-windows on purpose: a versioned TFM (net10.0-windows10.0.x) would pull the
+    WinRT projection assembly (~25 MB) into the build, which AudioDeck does not use.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>AudioDeck.App</RootNamespace>
+    <AssemblyName>AudioDeck</AssemblyName>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\AudioDeck.ico</ApplicationIcon>
+    <!-- Startup performance: ReadyToRun compiles IL ahead of time for faster cold start. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <TieredPGO>true</TieredPGO>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>en;pt</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!--
+    Custom entry point (Program.cs) so the updater runs before WPF starts.
+    App.xaml is compiled as a Page instead of the default ApplicationDefinition.
+  -->
+  <PropertyGroup>
+    <StartupObject>AudioDeck.App.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
+  <!--
+    Distribution channel:
+      GitHub (default): self-updating installer via Velopack + GitHub Releases.
+      Steam:  dotnet publish -p:DistributionChannel=Steam  (no updater; Steam updates the app).
+    UpdateRepoUrl is injected by the release workflow (e.g. https://github.com/user/AudioDeck);
+    when empty, the updater stays off (local/dev builds).
+  -->
+  <PropertyGroup>
+    <DistributionChannel Condition="'$(DistributionChannel)' == ''">GitHub</DistributionChannel>
+    <DefineConstants Condition="'$(DistributionChannel)' == 'Steam'">$(DefineConstants);STEAM</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DistributionChannel)' != 'Steam'">
+    <!-- MIT licence. Installer, delta updates, GitHub Releases source. https://velopack.io -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateRepoUrl" Value="$(UpdateRepoUrl)" />
+    <AssemblyMetadata Include="DistributionChannel" Value="$(DistributionChannel)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AudioDeck.Core\AudioDeck.Core.csproj" />
+    <ProjectReference Include="..\AudioDeck.Audio.Windows\AudioDeck.Audio.Windows.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\AudioDeck.ico" />
+    <Resource Include="Assets\Logo.png" />
+  </ItemGroup>
+</Project>

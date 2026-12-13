@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AudioDeck.App/AudioDeck.App.csproj" />
+    <Project Path="src/AudioDeck.Audio.Windows/AudioDeck.Audio.Windows.csproj" />
+    <Project Path="src/AudioDeck.Core/AudioDeck.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AudioDeck.Core.Tests/AudioDeck.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/AudioDeck.Probe/AudioDeck.Probe.csproj" />
+  </Folder>
+</Solution>

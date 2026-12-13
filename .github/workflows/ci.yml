@@ -1,0 +1,30 @@
+# Builds and tests every push and pull request on a real Windows runner.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build AudioDeck.slnx -c Release
+
+      - name: Tests
+        run: dotnet run --project tests/AudioDeck.Core.Tests -c Release --no-build
+
+      - name: XAML checks
+        run: python tools/check_xaml.py src/AudioDeck.App

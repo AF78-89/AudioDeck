@@ -1,0 +1,19 @@
+<Project>
+  <!-- Shared build settings for every AudioDeck project. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+
+    <!-- Product versioning: bump here only. Shown in the sidebar and used for Steam build labels. -->
+    <VersionPrefix>0.2.0</VersionPrefix>
+    <VersionSuffix></VersionSuffix>
+    <Product>AudioDeck</Product>
+    <Company>AudioDeck</Company>
+    <Copyright>Â© 2026 AudioDeck</Copyright>
+
+  </PropertyGroup>
+</Project>

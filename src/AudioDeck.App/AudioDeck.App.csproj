@@ -21,6 +21,8 @@
     <TieredPGO>true</TieredPGO>
     <InvariantGlobalization>false</InvariantGlobalization>
     <SatelliteResourceLanguages>en;pt</SatelliteResourceLanguages>
+    <!-- WFO0003: the PerMonitorV2 manifest entry is required by WPF; the WinForms analyzer does not apply here. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>
 
   <!--

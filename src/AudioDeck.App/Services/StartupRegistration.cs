@@ -1,3 +1,4 @@
+using System.IO;
 using AudioDeck.Core.Diagnostics;
 using Microsoft.Win32;
 

@@ -21,7 +21,7 @@ public static class IconService
 
     public static Task<ImageSource?> GetAsync(string? executablePath, string? sessionIconPath)
     {
-        var (file, index) = ParseIconLocation(sessionIconPath) ?? (executablePath, 0);
+        var (file, index) = ParseIconLocation(sessionIconPath) ?? (executablePath ?? string.Empty, 0);
         if (string.IsNullOrWhiteSpace(file))
         {
             return Task.FromResult<ImageSource?>(null);

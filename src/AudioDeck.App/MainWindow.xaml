@@ -4,6 +4,7 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:views="clr-namespace:AudioDeck.App.Views"
         xmlns:infra="clr-namespace:AudioDeck.App.Infrastructure"
+        xmlns:vm="clr-namespace:AudioDeck.App.ViewModels"
         Title="AudioDeck"
         Width="1280" Height="760" MinWidth="420" MinHeight="360"
         WindowStyle="SingleBorderWindow" ResizeMode="CanResize"
@@ -49,6 +50,11 @@
     <KeyBinding Key="Subtract" Modifiers="Ctrl" Command="{Binding ZoomOutCommand}" />
     <KeyBinding Key="D0" Modifiers="Ctrl" Command="{Binding ZoomResetCommand}" />
     <KeyBinding Key="NumPad0" Modifiers="Ctrl" Command="{Binding ZoomResetCommand}" />
+    <KeyBinding Key="D1" Modifiers="Ctrl" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Mixer}" />
+    <KeyBinding Key="D2" Modifiers="Ctrl" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Macros}" />
+    <KeyBinding Key="D3" Modifiers="Ctrl" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Profiles}" />
+    <KeyBinding Key="D4" Modifiers="Ctrl" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Devices}" />
+    <KeyBinding Key="D5" Modifiers="Ctrl" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Settings}" />
   </Window.InputBindings>
 
   <!-- Frameless look with native resize, snap and aero-snap preserved. -->
@@ -122,16 +128,15 @@
                    Visibility="{Binding IsSidebarVisible, Converter={StaticResource BoolToVisibility}}">
           <StackPanel DockPanel.Dock="Top">
             <RadioButton Style="{StaticResource NavItem}" Content="{DynamicResource Nav.Mixer}" Tag="{StaticResource Icon.Mixer}"
-                         IsChecked="True" />
-            <!-- Future phases: visible so users see the roadmap, disabled so nothing pretends to work. -->
+                         IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBool}, ConverterParameter=Mixer}" ToolTip="Ctrl+1" />
             <RadioButton Style="{StaticResource NavItem}" Content="{DynamicResource Nav.Macros}" Tag="{StaticResource Icon.Macros}"
-                         IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="{DynamicResource Nav.SoonTooltip}" />
+                         IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBool}, ConverterParameter=Macros}" ToolTip="Ctrl+2" />
             <RadioButton Style="{StaticResource NavItem}" Content="{DynamicResource Nav.Profiles}" Tag="{StaticResource Icon.Profiles}"
-                         IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="{DynamicResource Nav.SoonTooltip}" />
+                         IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBool}, ConverterParameter=Profiles}" ToolTip="Ctrl+3" />
             <RadioButton Style="{StaticResource NavItem}" Content="{DynamicResource Nav.Devices}" Tag="{StaticResource Icon.Devices}"
-                         IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="{DynamicResource Nav.SoonTooltip}" />
+                         IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBool}, ConverterParameter=Devices}" ToolTip="Ctrl+4" />
             <RadioButton Style="{StaticResource NavItem}" Content="{DynamicResource Nav.Settings}" Tag="{StaticResource Icon.Settings}"
-                         IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="{DynamicResource Nav.SoonTooltip}" />
+                         IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBool}, ConverterParameter=Settings}" ToolTip="Ctrl+5" />
           </StackPanel>
 
           <Border DockPanel.Dock="Bottom" Background="{StaticResource Surface.Brush}" BorderBrush="{StaticResource Stroke.Brush}"
@@ -158,6 +163,11 @@
                 </Ellipse>
                 <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Caption}" Margin="8,0,0,0"
                            TextTrimming="CharacterEllipsis" MaxWidth="170" ToolTip="{Binding StatusText}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                <Path Data="{StaticResource Icon.Profiles}" Style="{StaticResource IconPath.Small}" Stroke="{StaticResource Text.Secondary.Brush}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding ProfileService.ActiveName}" Style="{StaticResource Text.Caption}" Margin="6,0,0,0"
+                           TextTrimming="CharacterEllipsis" MaxWidth="160" VerticalAlignment="Center" />
               </StackPanel>
               <TextBlock Text="{Binding VersionText}" Style="{StaticResource Text.Overline}" Margin="16,4,0,0" />
             </StackPanel>
@@ -193,7 +203,18 @@
         <!-- Content -->
         <Border x:Name="ContentHost" Grid.Column="1" Background="{StaticResource Surface.Brush}"
                 BorderBrush="{StaticResource Stroke.Brush}" BorderThickness="1,1,0,0" CornerRadius="16,0,0,0">
-          <views:MixerView DataContext="{Binding Mixer}" />
+          <Grid>
+            <views:MixerView DataContext="{Binding Mixer}"
+                             Visibility="{Binding DataContext.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource StateIs}, ConverterParameter=Mixer}" />
+            <views:MacrosView DataContext="{Binding Macros}"
+                              Visibility="{Binding DataContext.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource StateIs}, ConverterParameter=Macros}" />
+            <views:ProfilesView DataContext="{Binding Profiles}"
+                                Visibility="{Binding DataContext.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource StateIs}, ConverterParameter=Profiles}" />
+            <views:DevicesView DataContext="{Binding Devices}"
+                               Visibility="{Binding DataContext.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource StateIs}, ConverterParameter=Devices}" />
+            <views:SettingsView DataContext="{Binding Settings}"
+                                Visibility="{Binding DataContext.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource StateIs}, ConverterParameter=Settings}" />
+          </Grid>
         </Border>
       </Grid>
 

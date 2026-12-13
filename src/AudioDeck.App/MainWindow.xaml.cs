@@ -51,26 +51,51 @@ public partial class MainWindow : Window
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
-    /// <summary>Raised before the window closes so the app can close the Mini Mixer and save.</summary>
+    /// <summary>Raised when the window really closes (the app then exits).</summary>
     public event EventHandler? ClosingForShutdown;
+
+    /// <summary>Raised when the window was hidden to the tray instead of closing.</summary>
+    public event EventHandler? HiddenToTray;
+
+    /// <summary>When it returns true, the close button hides the window (AudioDeck keeps running in the tray).</summary>
+    public Func<bool>? ShouldHideInsteadOfClose { get; set; }
+
+    /// <summary>When it returns true, minimizing hides the window to the tray.</summary>
+    public Func<bool>? MinimizeToTray { get; set; }
+
+    public void SaveState() => SavePlacement();
 
     protected override void OnClosing(CancelEventArgs e)
     {
         SavePlacement();
-        ClosingForShutdown?.Invoke(this, EventArgs.Empty);
+        if (ShouldHideInsteadOfClose?.Invoke() == true)
+        {
+            e.Cancel = true;
+            Hide();
+            HiddenToTray?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
         base.OnClosing(e);
+        if (!e.Cancel)
+        {
+            ClosingForShutdown?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Brings the window back from the Mini Mixer or the taskbar.</summary>
     public void BringToFront()
     {
+        Show();
         if (WindowState == WindowState.Minimized)
         {
             WindowState = WindowState.Normal;
         }
 
-        Show();
         Activate();
+        Topmost = true; // reliably come to the front, then restore the user's choice
+        Topmost = _viewModel.IsAlwaysOnTop;
+        Focus();
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -132,6 +157,12 @@ public partial class MainWindow : Window
 
     private void OnWindowStateChanged()
     {
+        if (WindowState == WindowState.Minimized && MinimizeToTray?.Invoke() == true)
+        {
+            Hide();
+            HiddenToTray?.Invoke(this, EventArgs.Empty);
+        }
+
         var maximized = WindowState == WindowState.Maximized;
 
         // A maximized WindowChrome window extends past the monitor edge by the resize border; compensate

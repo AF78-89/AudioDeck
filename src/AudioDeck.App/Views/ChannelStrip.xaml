@@ -11,6 +11,7 @@
   <UserControl.Resources>
     <infra:BoolToVisibilityConverter x:Key="BoolToVisibility" />
     <infra:BoolToVisibilityConverter x:Key="BoolToCollapsed" Invert="True" />
+    <infra:NullToVisibilityConverter x:Key="VisibleWhenSet" VisibleWhenNull="False" />
   </UserControl.Resources>
 
   <!-- Vertical "mixing desk" strip. Icon + name area is the drag handle; right-click or ⋯ opens options. -->
@@ -80,10 +81,28 @@
               </Style>
             </TextBlock.Style>
           </TextBlock>
+
+          <!-- Fixed-height line (keeps faders aligned across strips): game badge + macro shortcuts. -->
+          <Grid Height="22" Margin="0,6,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Badge}" VerticalAlignment="Center" Margin="0,0,4,0"
+                    Visibility="{Binding IsGame, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+              <TextBlock Text="{DynamicResource Channel.GameBadge}" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Accent.Hover.Brush}" />
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource KeyCap}" Padding="5,1" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    ToolTip="{Binding ShortcutText, FallbackValue={x:Null}}"
+                    Visibility="{Binding ShortcutText, Converter={StaticResource VisibleWhenSet}, FallbackValue=Collapsed}">
+              <TextBlock Text="{Binding ShortcutText, FallbackValue={x:Null}}" FontSize="10" Foreground="{StaticResource Text.Secondary.Brush}"
+                         TextTrimming="CharacterEllipsis" />
+            </Border>
+          </Grid>
         </StackPanel>
 
         <!-- ================================================= Meter + fader -->
-        <Grid Grid.Row="1" Margin="0,16,0,10" HorizontalAlignment="Center" IsEnabled="{Binding IsOnline}">
+        <Grid Grid.Row="1" Margin="0,10,0,10" HorizontalAlignment="Center" IsEnabled="{Binding IsOnline}">
           <Grid.Style>
             <Style TargetType="Grid">
               <Style.Triggers>

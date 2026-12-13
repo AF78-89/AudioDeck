@@ -89,6 +89,32 @@ $repo = $Matches.repo
 $repoUrl = "https://github.com/$owner/$repo"
 Write-Ok "GitHub: $repoUrl"
 
+# ------------------------------------------------------------------ 3b. O que fazer
+Write-Host ""
+Write-Host "    1) Publicar uma nova versão (instalador + atualização automática para todos)"
+Write-Host "    2) Só enviar o código para o GitHub compilar e testar (não publica nada)"
+$mode = Read-Host "    Escolhe 1 ou 2 (Enter = 1)"
+if ($mode -eq '2') {
+    Write-Step "A enviar o código (sem publicar versão)"
+    Invoke-Git add -A
+    if (Get-GitValue status --porcelain) {
+        $msg = Read-Host "    Descrição curta das alterações (Enter = 'Atualização')"
+        if (-not $msg) { $msg = 'Atualização' }
+        Invoke-Git commit -m $msg
+    }
+    else {
+        Write-Ok "Sem alterações novas para gravar."
+    }
+    & git push -u origin main
+    if ($LASTEXITCODE -ne 0) { Fail "não consegui enviar para $repoUrl." }
+    Write-Host ""
+    Write-Host "Enviado. O GitHub está a compilar e a correr os testes (CI, ~3 minutos)." -ForegroundColor Green
+    Write-Host "  Se ficar verde, podes publicar a versão: corre este ficheiro outra vez e escolhe 1."
+    Write-Host "  Se ficar vermelho, abre o CI, copia o erro e envia-o."
+    Start-Process "$repoUrl/actions"
+    exit 0
+}
+
 # ------------------------------------------------------------------ 4. Versão
 Write-Step "Versão"
 Get-GitValue fetch --tags --quiet origin | Out-Null

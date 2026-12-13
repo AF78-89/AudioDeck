@@ -83,3 +83,17 @@ public sealed class InverseBoolConverter : IValueConverter
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => value is not true;
 }
+
+/// <summary>Bool → one of two Geometry resources (e.g. microphone on/off icon).</summary>
+public sealed class BoolToGeometryConverter : IValueConverter
+{
+    public string TrueKey { get; set; } = string.Empty;
+
+    public string FalseKey { get; set; } = string.Empty;
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Application.Current.TryFindResource(value is true ? TrueKey : FalseKey);
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}

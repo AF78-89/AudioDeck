@@ -68,6 +68,37 @@ public sealed class MixerViewModel : ObservableObject, IDisposable, IChannelOrga
         Arrange();
     }
 
+    /// <summary>Shortcut labels per app (set by the app once macros exist).</summary>
+    public Func<AppKey, string?>? ShortcutsFor { get; set; }
+
+    /// <summary>Game detection (set by the app).</summary>
+    public Func<AppKey, bool>? IsGameFunc { get; set; }
+
+    /// <summary>"Mark as game / Not a game" (set by the app).</summary>
+    public Action<AppKey>? ToggleGameAction { get; set; }
+
+    public void SetMeterRate(int hz)
+    {
+        _meterTimer.Interval = TimeSpan.FromMilliseconds(1000.0 / Math.Clamp(hz, 10, 60));
+        _engine.MeterIntervalMs = (int)_meterTimer.Interval.TotalMilliseconds;
+    }
+
+    /// <summary>Refreshes game badges and shortcut labels on every channel.</summary>
+    public void RefreshAnnotations()
+    {
+        foreach (var c in _all.Values)
+        {
+            c.IsGame = c.IsOnline && (IsGameFunc?.Invoke(c.Key) ?? false);
+            c.ShortcutText = ShortcutsFor?.Invoke(c.Key);
+        }
+    }
+
+    public void ToggleGame(AppChannelViewModel channel)
+    {
+        ToggleGameAction?.Invoke(channel.Key);
+        RefreshAnnotations();
+    }
+
     /// <summary>Displayed channels, in order (pinned first, offline pinned included, hidden excluded).</summary>
     public ObservableCollection<AppChannelViewModel> Channels { get; } = [];
 
@@ -354,6 +385,7 @@ public sealed class MixerViewModel : ObservableObject, IDisposable, IChannelOrga
         Sync(Favorites, target.Where(c => c.IsPinned).ToList());
         HiddenCount = liveKeys.Count(_layout.IsHidden);
         OnPropertyChanged(nameof(AppCountText));
+        RefreshAnnotations();
         RefreshState();
     }
 

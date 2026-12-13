@@ -7,6 +7,15 @@ using AudioDeck.Core.Settings;
 
 namespace AudioDeck.App.ViewModels;
 
+public enum AppPage
+{
+    Mixer,
+    Macros,
+    Profiles,
+    Devices,
+    Settings,
+}
+
 /// <summary>
 /// Shell state: engine status, and the second-monitor view options (layout, scale, sidebar,
 /// always on top, borderless, fullscreen, Mini Mixer). Window-level effects are applied by
@@ -19,6 +28,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly IAudioEngine _engine;
     private readonly AppSettings _settings;
     private readonly Action _requestSave;
+    private AppPage _currentPage = AppPage.Mixer;
     private double _viewportWidth = 1280;
     private double _viewportHeight = 760;
 
@@ -60,6 +70,55 @@ public sealed class MainViewModel : ObservableObject
     public MixerViewModel Mixer { get; }
 
     public UpdateService Updates { get; }
+
+    public MacrosViewModel? Macros { get; private set; }
+
+    public ProfilesViewModel? Profiles { get; private set; }
+
+    public DevicesViewModel? Devices { get; private set; }
+
+    public SettingsViewModel? Settings { get; private set; }
+
+    public ProfileService? ProfileService { get; private set; }
+
+    /// <summary>Pages are attached after construction (Settings needs a reference back to this view model).</summary>
+    public void AttachPages(MacrosViewModel macros, ProfilesViewModel profiles, DevicesViewModel devices, SettingsViewModel settings, ProfileService profileService)
+    {
+        Macros = macros;
+        Profiles = profiles;
+        Devices = devices;
+        Settings = settings;
+        ProfileService = profileService;
+        OnPropertyChanged(string.Empty);
+    }
+
+    public AppPage CurrentPage
+    {
+        get => _currentPage;
+        set
+        {
+            if (!Set(ref _currentPage, value))
+            {
+                return;
+            }
+
+            // Refresh pickers when a page opens (apps, devices and profiles change while it is hidden).
+            if (value == AppPage.Macros)
+            {
+                Macros?.RefreshOptions();
+            }
+            else if (value == AppPage.Profiles)
+            {
+                Profiles?.RefreshOptions();
+            }
+
+            Devices?.SetVisible(value == AppPage.Devices);
+        }
+    }
+
+    public ICommand NavigateCommand => _navigate ??= new RelayCommand<AppPage>(p => CurrentPage = p);
+
+    private ICommand? _navigate;
 
     public string VersionText { get; }
 

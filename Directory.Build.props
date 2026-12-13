@@ -10,10 +10,10 @@
 
     <!-- Product versioning: bump here only. Shown in the sidebar and used for Steam build labels. -->
     <VersionPrefix>0.2.0</VersionPrefix>
-    <VersionSuffix></VersionSuffix>
+    <VersionSuffix>phase2</VersionSuffix>
     <Product>AudioDeck</Product>
     <Company>AudioDeck</Company>
-    <Copyright>Â© 2026 AudioDeck</Copyright>
+    <Copyright>© 2026 AudioDeck</Copyright>
 
   </PropertyGroup>
 </Project>

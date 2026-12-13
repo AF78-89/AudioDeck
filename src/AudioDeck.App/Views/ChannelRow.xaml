@@ -9,6 +9,7 @@
   <UserControl.Resources>
     <infra:BoolToVisibilityConverter x:Key="BoolToVisibility" />
     <infra:BoolToVisibilityConverter x:Key="BoolToCollapsed" Invert="True" />
+    <infra:NullToVisibilityConverter x:Key="VisibleWhenSet" VisibleWhenNull="False" />
   </UserControl.Resources>
 
   <!-- Compact channel: one row with a horizontal slider. Used by the compact layout and the Mini Mixer. -->
@@ -71,6 +72,10 @@
                   Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
             <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Base}" FontWeight="SemiBold" FontSize="13"
                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <Border Style="{StaticResource Badge}" VerticalAlignment="Center" Margin="6,0,0,0"
+                    Visibility="{Binding IsGame, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+              <TextBlock Text="{DynamicResource Channel.GameBadge}" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Accent.Hover.Brush}" />
+            </Border>
           </StackPanel>
           <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
             <TextBlock.Style>
@@ -86,6 +91,9 @@
               </Style>
             </TextBlock.Style>
           </TextBlock>
+          <TextBlock Text="{Binding ShortcutText, FallbackValue={x:Null}}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource Text.Tertiary.Brush}"
+                     FontSize="10.5" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"
+                     Visibility="{Binding ShortcutText, Converter={StaticResource VisibleWhenSet}, FallbackValue=Collapsed}" />
         </StackPanel>
       </Grid>
 

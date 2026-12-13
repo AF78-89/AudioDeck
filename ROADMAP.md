@@ -28,20 +28,25 @@ Legenda: ✅ implementado · 🧪 implementado, à espera de validação em Wind
 - ⏳ Assinatura de código (remove o aviso SmartScreen)
 
 ## Fase 3 — Automação · `0.3.0`
-- ⏳ Atalhos globais com `RegisterHotKey`, numa janela de mensagens dedicada
-- ⏳ Editor de macros: captura de teclas, deteção de conflitos (internos e `RegisterHotKey` falhado = tecla ocupada por outra app), incremento configurável, duplicar, ativar e desativar
-- ⏳ Ações: +/- volume, volume fixo, mute, toggle, volume geral, silenciar tudo, silenciar tudo exceto o jogo, mute do microfone, trocar a saída, ativar perfil, ações múltiplas
-- ⏳ Perfis (Gaming, Streaming, Music, Focus + personalizados), aplicados também a apps que abram mais tarde
-- ⏳ Ativação automática por processo e reposição do perfil anterior quando o processo termina
-- ⏳ Exportar e importar perfis (JSON)
+- 🧪 Atalhos globais com `RegisterHotKey` (janela de mensagens, sem hooks nem injeção), suspensos durante a captura
+- 🧪 Editor de macros: captura de teclas (incl. multimédia), várias ações por atalho, ativar/desativar, duplicar, eliminar, "Executar agora"
+- 🧪 Deteção de conflitos (mesmas teclas em duas macros/perfis) e de combinações ocupadas por outras apps
+- 🧪 Ações: +/- volume, volume fixo, silenciar/ativar/alternar, volume geral, silenciar tudo, tudo exceto o jogo, ativar tudo, microfone, próximo dispositivo / dispositivo específico, ativar perfil
+- 🧪 Alvos especiais: "Jogo detetado" (pastas Steam/Epic/GOG/Xbox/Riot…, lista de jogos conhecidos, marcar/desmarcar manualmente) e "Browsers"
+- 🧪 Perfis Gaming / Streaming / Music / Focus (iguais à especificação) + personalizados; editar, duplicar, eliminar, exportar/importar, atalho por perfil
+- 🧪 Perfis aplicados também a apps abertas depois; ativação automática por programa e reposição do perfil/volumes anteriores
+- 🧪 Atalhos associados mostrados em cada canal
+- ✅ Lógica coberta por testes (61/61)
 
-## Fase 4 — Funcionalidades adicionais · `0.4.0`
-- ⏳ Overlay de volume: janela `WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW`, topmost e sem foco. Não aparece em jogos em fullscreen exclusivo, o que fica documentado na interface.
-- ⏳ Dispositivos: listar saídas e microfones, volume e mute do microfone, eventos de ligar e desligar
-- ⏳ Mudança do dispositivo predefinido: **requer `IPolicyConfig`, que não está documentada**. Fica como opcional, com aviso de compatibilidade e fallback para abrir as definições de Som.
-- ⏳ Sessões em dispositivos não predefinidos (apps encaminhadas para outra saída)
-- ⏳ System tray, iniciar com o Windows (`HKCU\...\Run`), iniciar minimizado, instância única
-- ⏳ Página de Definições (idioma, tema, cor de destaque, escala, animações, overlay, taxa dos medidores, exportar, importar e repor)
+## Fase 4 — Funcionalidades adicionais · `0.3.0`
+- 🧪 Overlay de volume: clique-através, nunca ativa, posição/monitor/duração/tamanho/opacidade, teste; não aparece em ecrã inteiro exclusivo (limitação do Windows, documentada)
+- 🧪 Dispositivos: saídas e microfones, predefinido/comunicações, volume geral, volume/mute/nível do microfone, deteção de ligar/desligar
+- 🧪 Mudar o dispositivo predefinido via `IPolicyConfig` (**não documentado**: opcional, com aviso e alternativa)
+- 🧪 Área de notificação (abrir, Mini Mixer, silenciar microfone, perfis, sair), fechar/minimizar para a área de notificação, iniciar com o Windows (escondido), instância única
+- 🧪 Página de Definições completa (geral, idioma, cor de destaque, escala, animações, medidores, overlay, incremento, atualizações, exportar/importar/repor, logs)
+- 🧪 Instalador com ecrã de instalação animado
+- ⏳ Sessões em dispositivos que não são o predefinido
+- ⏳ Tema claro (a app é escura por design; a cor de destaque é personalizável)
 
 ## Fase 5 — Preparação comercial · `1.0.0`
 - ⏳ Testes de stress (50+ sessões, troca rápida de dispositivos, suspender e retomar em ciclo)

@@ -1,4 +1,6 @@
 using System.Text.Json.Serialization;
+using AudioDeck.Core.Macros;
+using AudioDeck.Core.Profiles;
 
 namespace AudioDeck.Core.Settings;
 
@@ -42,6 +44,25 @@ public sealed class AppSettings
 
     public MiniMixerSettings MiniMixer { get; set; } = new();
 
+    public GeneralSettings General { get; set; } = new();
+
+    public OverlaySettings Overlay { get; set; } = new();
+
+    public GameSettings Games { get; set; } = new();
+
+    public List<MacroDefinition> Macros { get; set; } = [];
+
+    public List<AudioProfile> Profiles { get; set; } = [];
+
+    /// <summary>Profile currently applied (null = none).</summary>
+    public Guid? ActiveProfileId { get; set; }
+
+    /// <summary>Default step (percent) proposed for new volume up/down actions.</summary>
+    public int DefaultVolumeStep { get; set; } = 5;
+
+    /// <summary>Set once the built-in profiles and example macros were added (never re-added after deletion).</summary>
+    public bool DefaultsSeeded { get; set; }
+
     /// <summary>Clamps values that may have been hand-edited or written by an older build.</summary>
     public AppSettings Normalize()
     {
@@ -55,6 +76,36 @@ public sealed class AppSettings
         Window.Placement = Window.Placement?.IsValid == true ? Window.Placement : null;
         MiniMixer ??= new MiniMixerSettings();
         MiniMixer.Placement = MiniMixer.Placement?.IsValid == true ? MiniMixer.Placement : null;
+        General ??= new GeneralSettings();
+        Overlay = (Overlay ?? new OverlaySettings()).Normalize();
+        Games ??= new GameSettings();
+        Games.ForcedGames = (Games.ForcedGames ?? []).Select(k => k.ToLowerInvariant()).Distinct().ToList();
+        Games.NotGames = (Games.NotGames ?? []).Select(k => k.ToLowerInvariant()).Distinct().ToList();
+        DefaultVolumeStep = Math.Clamp(DefaultVolumeStep, 1, 25);
+
+        Macros = (Macros ?? []).Where(m => m is not null).DistinctBy(m => m.Id).ToList();
+        foreach (var m in Macros)
+        {
+            m.Name ??= string.Empty;
+            m.Hotkey ??= new HotkeyBinding();
+            m.Actions = (m.Actions ?? []).Where(a => a is not null && Enum.IsDefined(a.Type)).ToList();
+        }
+
+        Profiles = (Profiles ?? []).Where(p => p is not null).DistinctBy(p => p.Id).ToList();
+        foreach (var p in Profiles)
+        {
+            p.Name ??= string.Empty;
+            p.Hotkey ??= new HotkeyBinding();
+            p.Rules = (p.Rules ?? []).Where(r => r is not null && !string.IsNullOrWhiteSpace(r.Target)).ToList();
+            p.AutoActivateApps = (p.AutoActivateApps ?? []).Where(a => !string.IsNullOrWhiteSpace(a))
+                .Select(a => a.Trim().ToLowerInvariant()).Distinct().ToList();
+            p.OthersVolume = p.OthersVolume is { } v ? Math.Clamp(v, 0, 100) : null;
+        }
+
+        if (ActiveProfileId is { } active && Profiles.All(p => p.Id != active))
+        {
+            ActiveProfileId = null;
+        }
         return this;
     }
 
@@ -159,6 +210,85 @@ public sealed class MainWindowSettings
     public bool Fullscreen { get; set; }
 }
 
+public sealed class GeneralSettings
+{
+    public bool StartWithWindows { get; set; }
+
+    /// <summary>When started with Windows (or with --minimized), start hidden in the system tray.</summary>
+    public bool StartMinimized { get; set; } = true;
+
+    /// <summary>Minimizing hides the window to the system tray.</summary>
+    public bool MinimizeToTray { get; set; }
+
+    /// <summary>Closing the window keeps AudioDeck running in the tray (hotkeys and profiles keep working).</summary>
+    public bool CloseToTray { get; set; } = true;
+
+    /// <summary>The "AudioDeck is still running in the tray" notification was shown once.</summary>
+    public bool TrayHintShown { get; set; }
+}
+
+public enum OverlayPosition
+{
+    TopLeft,
+    TopCenter,
+    TopRight,
+    BottomLeft,
+    BottomCenter,
+    BottomRight,
+}
+
+public enum OverlayMonitor
+{
+    /// <summary>Monitor where the mouse pointer is (usually the game's monitor).</summary>
+    Cursor,
+    Primary,
+}
+
+/// <summary>On-screen display shown when a macro changes something.</summary>
+public sealed class OverlaySettings
+{
+    public bool Enabled { get; set; } = true;
+
+    [JsonConverter(typeof(JsonStringEnumConverter<OverlayPosition>))]
+    public OverlayPosition Position { get; set; } = OverlayPosition.TopRight;
+
+    [JsonConverter(typeof(JsonStringEnumConverter<OverlayMonitor>))]
+    public OverlayMonitor Monitor { get; set; } = OverlayMonitor.Cursor;
+
+    public int DurationMs { get; set; } = 1800;
+
+    public double Scale { get; set; } = 1.0;
+
+    public double Opacity { get; set; } = 0.95;
+
+    public OverlaySettings Normalize()
+    {
+        DurationMs = Math.Clamp(DurationMs, 600, 8000);
+        Scale = double.IsFinite(Scale) ? Math.Clamp(Scale, 0.75, 2.0) : 1.0;
+        Opacity = double.IsFinite(Opacity) ? Math.Clamp(Opacity, 0.3, 1.0) : 0.95;
+        if (!Enum.IsDefined(Position))
+        {
+            Position = OverlayPosition.TopRight;
+        }
+
+        if (!Enum.IsDefined(Monitor))
+        {
+            Monitor = OverlayMonitor.Cursor;
+        }
+
+        return this;
+    }
+}
+
+public sealed class GameSettings
+{
+    /// <summary>Apps the user marked as games.</summary>
+    public List<string> ForcedGames { get; set; } = [];
+
+    /// <summary>Apps the user marked as "not a game".</summary>
+    public List<string> NotGames { get; set; } = [];
+}
+
 public sealed class MiniMixerSettings
 {
     public bool IsOpen { get; set; }
@@ -195,4 +325,5 @@ public sealed class NativePlacement
     ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip,
     AllowTrailingCommas = true)]
 [JsonSerializable(typeof(AppSettings))]
+[JsonSerializable(typeof(List<AudioProfile>))]
 internal sealed partial class SettingsJsonContext : JsonSerializerContext;

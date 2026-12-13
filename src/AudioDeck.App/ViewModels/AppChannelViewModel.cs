@@ -16,6 +16,8 @@ public interface IChannelOrganizer
     void Hide(AppChannelViewModel channel);
 
     void Step(AppChannelViewModel channel, int direction);
+
+    void ToggleGame(AppChannelViewModel channel);
 }
 
 /// <summary>
@@ -28,6 +30,8 @@ public sealed class AppChannelViewModel : ChannelViewModelBase
     private readonly ChannelRegistry _registry;
     private string? _iconSourceKey;
     private bool _isPinned;
+    private bool _isGame;
+    private string? _shortcutText;
 
     public AppChannelViewModel(AppKey key, ChannelRegistry registry, IChannelOrganizer organizer)
     {
@@ -38,6 +42,7 @@ public sealed class AppChannelViewModel : ChannelViewModelBase
         MoveEarlierCommand = new RelayCommand(() => organizer.Step(this, -1));
         MoveLaterCommand = new RelayCommand(() => organizer.Step(this, +1));
         ResetVolumeCommand = new RelayCommand(() => Volume = 100, () => IsOnline);
+        ToggleGameCommand = new RelayCommand(() => organizer.ToggleGame(this), () => !Key.IsSpecial);
     }
 
     public AppKey Key { get; }
@@ -74,6 +79,30 @@ public sealed class AppChannelViewModel : ChannelViewModelBase
     public ICommand MoveLaterCommand { get; }
 
     public ICommand ResetVolumeCommand { get; }
+
+    public ICommand ToggleGameCommand { get; }
+
+    /// <summary>Detected (or user-marked) game: target of "@game" in macros and profiles.</summary>
+    public bool IsGame
+    {
+        get => _isGame;
+        set
+        {
+            if (Set(ref _isGame, value))
+            {
+                OnPropertyChanged(nameof(GameMenuLabel));
+            }
+        }
+    }
+
+    public string GameMenuLabel => Loc.Get(IsGame ? "Channel.NotGame" : "Channel.MarkGame");
+
+    /// <summary>Shortcuts of enabled macros acting on this app (e.g. "Ctrl + Alt + 1").</summary>
+    public string? ShortcutText
+    {
+        get => _shortcutText;
+        set => Set(ref _shortcutText, value);
+    }
 
     protected override string TileSeed => Key.Value;
 
@@ -117,6 +146,7 @@ public sealed class AppChannelViewModel : ChannelViewModelBase
 
         DetailTooltip = Model is { SessionCount: > 1 } m ? Loc.Format("Channel.SessionsFormat", m.SessionCount) : null;
         OnPropertyChanged(nameof(PinLabel));
+        OnPropertyChanged(nameof(GameMenuLabel));
         base.RefreshLocalization();
     }
 

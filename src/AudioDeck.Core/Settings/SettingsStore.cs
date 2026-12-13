@@ -72,6 +72,26 @@ public sealed class SettingsStore
         }
     }
 
+    /// <summary>Writes a copy of the settings to a user-chosen file.</summary>
+    public static void ExportTo(string path, AppSettings settings) =>
+        File.WriteAllText(path, JsonSerializer.Serialize(settings, SettingsJsonContext.Default.AppSettings));
+
+    /// <summary>Reads settings exported by <see cref="ExportTo"/>.</summary>
+    /// <exception cref="InvalidDataException">The file is not valid AudioDeck settings.</exception>
+    public static AppSettings ImportFrom(string path)
+    {
+        try
+        {
+            var settings = JsonSerializer.Deserialize(File.ReadAllText(path), SettingsJsonContext.Default.AppSettings)
+                           ?? throw new InvalidDataException("Empty settings file.");
+            return settings.Normalize();
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException("Not an AudioDeck settings file.", ex);
+        }
+    }
+
     private void TryBackupCorruptFile()
     {
         try

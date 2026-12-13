@@ -8,6 +8,8 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <!-- Only for the system tray icon (NotifyIcon) and monitor info (Screen); UI is WPF. -->
+    <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>AudioDeck.App</RootNamespace>
     <AssemblyName>AudioDeck</AssemblyName>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -28,6 +30,11 @@
   <PropertyGroup>
     <StartupObject>AudioDeck.App.Program</StartupObject>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Avoid WPF/WinForms name clashes (Application, Button...): WinForms types are always fully qualified. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
   <ItemGroup>
     <ApplicationDefinition Remove="App.xaml" />
     <Page Include="App.xaml" />

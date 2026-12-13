@@ -12,6 +12,7 @@ public sealed class SettingsSaver
     private readonly SettingsStore _store;
     private readonly AppSettings _settings;
     private readonly DispatcherTimer _timer;
+    private bool _disabled;
 
     public SettingsSaver(SettingsStore store, AppSettings settings)
     {
@@ -23,6 +24,11 @@ public sealed class SettingsSaver
 
     public void Request()
     {
+        if (_disabled)
+        {
+            return;
+        }
+
         _timer.Stop();
         _timer.Start();
     }
@@ -30,6 +36,16 @@ public sealed class SettingsSaver
     public void Flush()
     {
         _timer.Stop();
-        _store.Save(_settings);
+        if (!_disabled)
+        {
+            _store.Save(_settings);
+        }
+    }
+
+    /// <summary>Stops all further writes (the settings file was replaced and the app is restarting).</summary>
+    public void Disable()
+    {
+        _timer.Stop();
+        _disabled = true;
     }
 }

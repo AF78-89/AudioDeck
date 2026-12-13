@@ -100,3 +100,24 @@ Validar a secção "Fase 2" de `docs/WINDOWS-VALIDATION.md`; depois Fase 3 (atal
 - 🧪 Por validar: build com o pacote Velopack no Windows, primeiro Release no GitHub, atualização de uma versão para a seguinte.
 - Release também pode ser lançado no site: Actions → Release → Run workflow (versão como input; a tag é criada automaticamente).
 - `Publicar-Atualizacao.bat` + `tools/publish.ps1`: configuração Git/GitHub na primeira vez, versão sugerida, novidades, commit/push/tag e abertura da página Actions.
+
+## Fases 3 e 4 — Automação e funcionalidades adicionais · 2026-12-13
+
+### Verificado neste ambiente
+| Verificação | Resultado |
+|---|---|
+| Core / Audio.Windows compilam | ✅ 0 avisos |
+| Testes | ✅ 61/61 (20 novos: executor de macros, conflitos, perfis, ativação automática, deteção de jogos, exportação, dispositivos) |
+| XAML: 18 ficheiros, 380 chaves, paridade EN/PT-PT | ✅ |
+| C# da app: sem erros de sintaxe nem erros fora dos tipos WPF (verificação parcial com o compilador) | ✅ |
+| App WPF compila / funciona | ❌ por validar — usar `Publicar-Atualizacao.bat` opção 2 (só CI) antes de publicar |
+
+### Implementado
+- **Core:** `MacroDefinition/MacroAction/HotkeyBinding`, `MacroExecutor` + `IMixerControl`, `HotkeyConflicts`, `AudioProfile/ProfileRule`, `BuiltInProfiles`, `ProfileResolver`, `AutoProfileController`, `ProfileTransfer`, `GameDetector`, `DeviceModels` + `DeviceCycle`, `DefaultContent` (perfis + macros de exemplo desativadas), definições gerais/overlay/jogos.
+- **Windows:** `WindowsDeviceService` (lista, notificações, microfone, nível), `IPolicyConfig` isolado.
+- **App:** `HotkeyService`, `HotkeyBox`, `MacroService`, `ProfileService` (inclui polling de processos de 3 s só quando há perfis automáticos), `OverlayService` + `OverlayWindow`, `TrayService` (menu escuro), `StartupRegistration`, `SingleInstance`, `GameService`, `MixerControl`, `TargetCatalog`; páginas Macros, Perfis, Dispositivos e Definições; navegação Ctrl+1…5; selo "JOGO" e atalhos nos canais.
+- **Instalador:** ecrã animado (`--splashImage`, GIF 600×340) com barra de progresso na cor de destaque.
+
+### Notas de compatibilidade
+- WinForms ativado só para o ícone da área de notificação e informação de monitores (parte do runtime .NET, sem pacotes extra).
+- `IPolicyConfig` (mudar dispositivo predefinido) é não documentado; se falhar, a página mostra um aviso e o atalho para as definições de Som.

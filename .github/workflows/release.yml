@@ -88,7 +88,9 @@ jobs:
           $notes = "docs/release-notes/v$v.md"
           $pack = @('pack', '--packId', $env:PACK_ID, '--packVersion', $v, '--packDir', 'publish',
                     '--mainExe', 'AudioDeck.exe', '--packTitle', 'AudioDeck', '--packAuthors', 'AudioDeck',
-                    '--icon', 'src/AudioDeck.App/Assets/AudioDeck.ico')
+                    '--icon', 'src/AudioDeck.App/Assets/AudioDeck.ico',
+                    '--splashImage', 'src/AudioDeck.App/Assets/InstallerSplash.gif',
+                    '--splashProgressColor', '#5B6CFF')
           if (Test-Path $notes) { $pack += @('--releaseNotes', $notes) }
           vpk @pack
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

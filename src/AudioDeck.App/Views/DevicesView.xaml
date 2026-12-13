@@ -1,0 +1,132 @@
+<UserControl x:Class="AudioDeck.App.Views.DevicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:AudioDeck.App.Infrastructure"
+             xmlns:views="clr-namespace:AudioDeck.App.Views"
+             xmlns:controls="clr-namespace:AudioDeck.App.Controls">
+  <UserControl.Resources>
+    <infra:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+    <infra:BoolToVisibilityConverter x:Key="BoolToCollapsed" Invert="True" />
+
+    <DataTemplate x:Key="DeviceRow">
+      <Border Background="{StaticResource Surface.Brush}" CornerRadius="10" Padding="12,10" Margin="0,0,0,8">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Base}" TextTrimming="CharacterEllipsis" MaxWidth="420" VerticalAlignment="Center" />
+            <Border Style="{StaticResource Badge}" Margin="10,0,0,0" VerticalAlignment="Center"
+                    Visibility="{Binding IsDefault, Converter={StaticResource BoolToVisibility}}">
+              <TextBlock Text="{DynamicResource Devices.Default}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Accent.Hover.Brush}" />
+            </Border>
+            <Border Style="{StaticResource Badge}" Background="{StaticResource Surface.Overlay.Brush}" Margin="6,0,0,0" VerticalAlignment="Center"
+                    Visibility="{Binding IsDefaultCommunications, Converter={StaticResource BoolToVisibility}}">
+              <TextBlock Text="{DynamicResource Devices.Comms}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Text.Secondary.Brush}" />
+            </Border>
+          </StackPanel>
+          <Button Grid.Column="1" Style="{StaticResource Button.Secondary}" Padding="12,5" Command="{Binding SetDefaultCommand}"
+                  Content="{DynamicResource Devices.SetDefault}"
+                  Visibility="{Binding IsDefault, Converter={StaticResource BoolToCollapsed}}" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="32,24,32,24">
+      <TextBlock Text="{DynamicResource Nav.Devices}" Style="{StaticResource Text.PageTitle}" />
+      <TextBlock Text="{DynamicResource Devices.Subtitle}" Style="{StaticResource Text.Secondary}" Margin="0,4,0,20" TextWrapping="Wrap" />
+
+      <!-- Default device switching unavailable on this Windows build -->
+      <Border Padding="12,10" CornerRadius="10" Background="#1FF5B83D" Margin="0,0,0,14"
+              Visibility="{Binding CanSetDefault, Converter={StaticResource BoolToCollapsed}}">
+        <Grid>
+          <TextBlock Text="{DynamicResource Devices.CannotSetDefault}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource Warning.Brush}"
+                     TextWrapping="Wrap" Margin="0,0,180,0" VerticalAlignment="Center" />
+          <Button Style="{StaticResource Button.Secondary}" HorizontalAlignment="Right" Command="{Binding OpenSoundSettingsCommand}"
+                  Content="{DynamicResource Devices.OpenSettings}" />
+        </Grid>
+      </Border>
+
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Output: master + devices -->
+        <StackPanel>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource Devices.OutputVolume}" Style="{StaticResource SectionTitle}" />
+              <views:ChannelRow DataContext="{Binding Mixer.Master}" NameWidth="170" />
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource Devices.Outputs}" Style="{StaticResource SectionTitle}" />
+              <ItemsControl ItemsSource="{Binding Outputs}" ItemTemplate="{StaticResource DeviceRow}" Focusable="False" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- Input: microphone + devices -->
+        <StackPanel Grid.Column="2">
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource Devices.Microphone}" Style="{StaticResource SectionTitle}" />
+              <Grid IsEnabled="{Binding HasMicrophone}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="56" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource Surface.Overlay.Brush}" VerticalAlignment="Center">
+                  <Path Style="{StaticResource IconPath}" Stroke="{DynamicResource Accent.Brush}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Path.Data>
+                      <Binding Path="MicMuted">
+                        <Binding.Converter>
+                          <infra:BoolToGeometryConverter TrueKey="Icon.MicOff" FalseKey="Icon.Mic" />
+                        </Binding.Converter>
+                      </Binding>
+                    </Path.Data>
+                  </Path>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding MicName}" Style="{StaticResource Text.Base}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <Slider Style="{StaticResource Slider.Small}" Value="{Binding MicVolume, Mode=TwoWay}" Margin="0,4,0,0"
+                          AutomationProperties.Name="{DynamicResource Devices.Microphone}" />
+                  <controls:LevelMeter Orientation="Horizontal" Height="4" Margin="8,0,8,0" Level="{Binding MicLevel}" Peak="{Binding MicPeak}"
+                                       IsDimmed="{Binding MicMuted}" ActiveBrush="{DynamicResource Accent.Brush}" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding MicVolumeText}" Style="{StaticResource Text.Number}" FontSize="20"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" />
+                <ToggleButton Grid.Column="3" Style="{StaticResource MuteToggle}" Width="40" Margin="10,0,0,0"
+                              IsChecked="{Binding MicMuted, Mode=TwoWay}" ToolTip="{DynamicResource Tray.MuteMic}"
+                              AutomationProperties.Name="{DynamicResource Tray.MuteMic}" />
+              </Grid>
+              <TextBlock Text="{DynamicResource Devices.MicHint}" Style="{StaticResource Text.Caption}" Margin="0,12,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource Devices.Inputs}" Style="{StaticResource SectionTitle}" />
+              <ItemsControl ItemsSource="{Binding Inputs}" ItemTemplate="{StaticResource DeviceRow}" Focusable="False" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+
+      <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+        <Button Style="{StaticResource Button.Secondary}" Command="{Binding OpenSoundSettingsCommand}" Content="{DynamicResource Devices.OpenSettings}" />
+        <Button Style="{StaticResource Button.Secondary}" Command="{Binding OpenControlPanelCommand}" Content="{DynamicResource Devices.OpenControlPanel}" Margin="8,0,0,0" />
+      </StackPanel>
+      <TextBlock Text="{DynamicResource Devices.Note}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource Text.Tertiary.Brush}"
+                 TextWrapping="Wrap" Margin="2,14,0,0" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

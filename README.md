@@ -2,7 +2,7 @@
 
 Uma mesa de mistura de áudio por aplicação para Windows 10 e 11, feita para gamers e streamers. Controla o volume do jogo, do Discord, do Spotify, do browser e de outras aplicações, cada um no seu canal. Foi pensada para ficar aberta num segundo monitor.
 
-> **Estado:** Fase 2 (Interface), versão `0.2.0-phase2`. Fase 1 validada em Windows 11. Vê [PROGRESS.md](PROGRESS.md) para saber o que está validado e o que ainda precisa de ser testado num PC Windows.
+> **Estado:** versão `0.3.0` — Fases 1–4 implementadas (Fases 1–2 validadas em Windows 11; 3–4 por validar). Vê [PROGRESS.md](PROGRESS.md) para saber o que está validado e o que ainda precisa de ser testado num PC Windows.
 
 ## Descarregar
 
@@ -22,6 +22,12 @@ Atualiza-se sozinho a partir dos Releases do GitHub. Para publicar versões: dup
 - Estados de carregamento, sem aplicações, sem dispositivo e erro (com botão para tentar de novo).
 - Interface em inglês e português de Portugal, trocável em tempo real (o seletor de idioma chega na Fase 4).
 - Logs locais e definições persistentes em `%APPDATA%\AudioDeck`, que sobrevivem às atualizações da Steam.
+
+## Novidades da 0.3.0
+
+- **Macros e atalhos globais** (página Macros): várias ações por atalho, teclas multimédia, deteção de conflitos.
+- **Perfis** (Gaming, Streaming, Music, Focus e personalizados) com ativação automática quando um jogo abre.
+- **Overlay de volume**, **dispositivos e microfone**, **área de notificação**, **iniciar com o Windows**, **definições completas**.
 
 ## Requisitos
 

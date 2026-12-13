@@ -37,6 +37,14 @@ for f in files:
         k = el.attrib.get(XKEY)
         if k:
             defined.add(k)
+        # MC3024: the same property set both as an attribute and as a property element.
+        local = el.tag.split('}')[-1]
+        for child in el:
+            ctag = child.tag.split('}')[-1]
+            if ctag.startswith(local + '.'):
+                prop = ctag[len(local) + 1:]
+                if prop in el.attrib:
+                    errors.append(f"{f}: <{local}> sets '{prop}' twice (attribute and <{ctag}>)")
     for m in re.finditer(r"\{(StaticResource|DynamicResource)\s+([A-Za-z0-9_.\-]+)\}", text):
         referenced.setdefault(m.group(2), set()).add(f.relative_to(root).as_posix())
 

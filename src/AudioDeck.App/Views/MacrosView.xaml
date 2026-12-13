@@ -48,7 +48,7 @@
               <StackPanel Margin="0,0,10,0">
                 <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Base}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                 <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
-                <TextBlock Text="{Binding StateText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                <TextBlock Text="{Binding StateText}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
                            Visibility="{Binding StateText, Converter={StaticResource VisibleWhenSet}}">
                   <TextBlock.Style>
                     <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">

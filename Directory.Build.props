@@ -9,11 +9,11 @@
     <Deterministic>true</Deterministic>
 
     <!-- Product versioning: bump here only. Shown in the sidebar and used for Steam build labels. -->
-    <VersionPrefix>0.2.0</VersionPrefix>
-    <VersionSuffix>phase2</VersionSuffix>
+    <VersionPrefix>0.2.1</VersionPrefix>
+    <VersionSuffix></VersionSuffix>
     <Product>AudioDeck</Product>
     <Company>AudioDeck</Company>
-    <Copyright>© 2026 AudioDeck</Copyright>
+    <Copyright>Â© 2026 AudioDeck</Copyright>
 
   </PropertyGroup>
 </Project>
